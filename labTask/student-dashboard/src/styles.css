@@ -183,3 +183,114 @@ body {
 .tag-sky     { background: var(--color-sky); }
 .tag-saffron { background: var(--color-saffron); }
 .tag-mint    { background: var(--color-mint); }
+/* ============ Lab 02 ============ */
+.header-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.search-bar {
+  flex: 1 1 260px;
+  padding: 0.6rem 1rem;
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.search-bar:focus {
+  outline: 3px solid var(--color-saffron);
+  outline-offset: 2px;
+}
+
+.sort-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.sort-label {
+  font-weight: 600;
+}
+
+.sort-button {
+  padding: 0.4rem 0.9rem;
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sort-button:hover {
+  background: var(--color-mint);
+}
+
+.sort-button.active {
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+
+.fav-button {
+  margin-left: auto;
+  width: 40px;
+  height: 40px;
+  border: var(--border);
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fav-button.active {
+  background: var(--color-pink);
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 5px solid var(--color-white);
+  border-top-color: var(--color-ink);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.empty-message {
+  padding: var(--space-3);
+  border: var(--border);
+  border-radius: 14px;
+  background: var(--color-white);
+  font-weight: 600;
+  text-align: center;
+}
