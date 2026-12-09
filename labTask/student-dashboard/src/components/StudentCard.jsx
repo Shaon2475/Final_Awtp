@@ -1,25 +1,14 @@
-import { useState } from "react";
+import { useContext } from "react";
 import PropTypes from "prop-types";
 import CourseTag from "./CourseTag";
 import StatBadge from "./StatBadge";
+import { StudentContext } from "../context/StudentContext";
 
-function StudentCard({
-  name,
-  id,
-  avatar,
-  gpa,
-  major,
-  courses = [],
-  isFavorite = false,
-  onToggleFavorite,
-}) {
-  // The card remembers its own heart state
-  const [liked, setLiked] = useState(isFavorite);
-
-  function handleHeartClick() {
-    setLiked(!liked);      // change the icon + color
-    onToggleFavorite(id);  // tell App (state lifting)
-  }
+function StudentCard({ name, id, avatar, gpa, major, courses = [] }) {
+  // favorite + remove now come from context (no props needed)
+  const { favoriteIds, toggleFavorite, removeStudent } =
+    useContext(StudentContext);
+  const isFavorite = favoriteIds.includes(id);
 
   return (
     <article className="student-card">
@@ -33,12 +22,12 @@ function StudentCard({
         </div>
 
         <button
-          className={liked ? "fav-button active" : "fav-button"}
-          onClick={handleHeartClick}
-          aria-pressed={liked}
+          className={isFavorite ? "fav-button active" : "fav-button"}
+          onClick={() => toggleFavorite(id)}
+          aria-pressed={isFavorite}
           aria-label="Toggle favorite"
         >
-          {liked ? "♥" : "♡"}
+          {isFavorite ? "♥" : "♡"}
         </button>
       </div>
 
@@ -56,6 +45,12 @@ function StudentCard({
           />
         ))}
       </div>
+
+      <div className="card-footer">
+        <button className="remove-button" onClick={() => removeStudent(id)}>
+          Remove student
+        </button>
+      </div>
     </article>
   );
 }
@@ -72,8 +67,6 @@ StudentCard.propTypes = {
       color: PropTypes.string,
     })
   ),
-  isFavorite: PropTypes.bool,
-  onToggleFavorite: PropTypes.func.isRequired,
 };
 
 export default StudentCard;

@@ -1,4 +1,5 @@
-import PropTypes from "prop-types";
+import { useContext } from "react";
+import { StudentContext } from "../context/StudentContext";
 
 const options = [
   { key: "default", label: "Default" },
@@ -6,7 +7,9 @@ const options = [
   { key: "gpa", label: "GPA (High to Low)" },
 ];
 
-function SortControls({ sortType, onSortChange }) {
+function SortControls() {
+  const { sortType, setSortType } = useContext(StudentContext);
+
   return (
     <div className="sort-controls">
       <span className="sort-label">Sort:</span>
@@ -14,7 +17,7 @@ function SortControls({ sortType, onSortChange }) {
         <button
           key={option.key}
           className={sortType === option.key ? "sort-button active" : "sort-button"}
-          onClick={() => onSortChange(option.key)}
+          onClick={() => setSortType(option.key)}
         >
           {option.label}
         </button>
@@ -22,10 +25,5 @@ function SortControls({ sortType, onSortChange }) {
     </div>
   );
 }
-
-SortControls.propTypes = {
-  sortType: PropTypes.string.isRequired,
-  onSortChange: PropTypes.func.isRequired,
-};
 
 export default SortControls;

@@ -1,21 +1,18 @@
-import PropTypes from "prop-types";
+import { useContext } from "react";
+import { StudentContext } from "../context/StudentContext";
 
-// A controlled input: the text lives in App, this just shows it
-function SearchBar({ value, onChange }) {
+function SearchBar() {
+  const { searchText, setSearchText } = useContext(StudentContext);
+
   return (
     <input
       className="search-bar"
       type="text"
       placeholder="Search by name or major..."
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
+      value={searchText}
+      onChange={(event) => setSearchText(event.target.value)}
     />
   );
 }
-
-SearchBar.propTypes = {
-  value: PropTypes.string.isRequired,
-  onChange: PropTypes.func.isRequired,
-};
 
 export default SearchBar;
