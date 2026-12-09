@@ -1,9 +1,11 @@
+import { useState, useEffect } from "react";
 import DashboardHeader from "./components/DashboardHeader";
 import StudentCard from "./components/StudentCard";
 import StatBadge from "./components/StatBadge";
+import SearchBar from "./components/SearchBar";
+import SortControls from "./components/SortControls";
 
-// Our fake data. Later labs will fetch this from a server.
-const students = [
+const studentData = [
   {
     id: 1001,
     name: "Amina Rahman",
@@ -53,11 +55,54 @@ const students = [
 ];
 
 function App() {
-  // A little math for the summary badges
-  const totalStudents = students.length;
-  const averageGpa = (
-    students.reduce((sum, s) => sum + s.gpa, 0) / totalStudents
-  ).toFixed(2);
+  const [students, setStudents] = useState([]);  
+  const [loading, setLoading] = useState(true); 
+  const [searchText, setSearchText] = useState("");
+  const [sortType, setSortType] = useState("default");
+  const [favoriteIds, setFavoriteIds] = useState([]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setStudents(studentData);
+      setLoading(false);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  const text = searchText.trim().toLowerCase();
+  const filteredStudents = students.filter(
+    (student) =>
+      student.name.toLowerCase().includes(text) ||
+      student.major.toLowerCase().includes(text)
+  );
+
+  const visibleStudents = [...filteredStudents];
+  if (sortType === "name") {
+    visibleStudents.sort((a, b) => a.name.localeCompare(b.name));
+  } else if (sortType === "gpa") {
+    visibleStudents.sort((a, b) => b.gpa - a.gpa);
+  }
+
+  useEffect(() => {
+    document.title = `Dashboard (${visibleStudents.length} Students)`;
+  }, [visibleStudents.length]);
+
+  function handleToggleFavorite(id) {
+    if (favoriteIds.includes(id)) {
+      setFavoriteIds(favoriteIds.filter((favId) => favId !== id));
+    } else {
+      setFavoriteIds([...favoriteIds, id]);
+    }
+  }
+
+  const averageGpa =
+    visibleStudents.length === 0
+      ? "0.00"
+      : (
+          visibleStudents.reduce((sum, s) => sum + s.gpa, 0) /
+          visibleStudents.length
+        ).toFixed(2);
 
   return (
     <div className="page" id="top">
@@ -65,28 +110,50 @@ function App() {
         title="Class Board"
         tagline="Who is enrolled, and what they are studying."
         links={["Students", "Courses", "Reports"]}
+        favoriteCount={favoriteIds.length}
       />
 
-      {/* StatBadge reused a second time (summary area) */}
-      <section className="summary">
-        <StatBadge label="Students" value={totalStudents} />
-        <StatBadge label="Average GPA" value={averageGpa} />
-        <StatBadge label="Credits" value={90} />
-      </section>
+      <div className="toolbar">
+        <SearchBar value={searchText} onChange={setSearchText} />
+        <SortControls sortType={sortType} onSortChange={setSortType} />
+      </div>
 
-      <main className="card-grid">
-        {students.map((student) => (
-          <StudentCard
-            key={student.id}
-            id={student.id}
-            name={student.name}
-            avatar={student.avatar}
-            gpa={student.gpa}
-            major={student.major}
-            courses={student.courses}
-          />
-        ))}
-      </main>
+      {loading && (
+        <div className="loading">
+          <div className="spinner"></div>
+          <p>Loading students...</p>
+        </div>
+      )}
+
+      {!loading && (
+        <section className="summary">
+          <StatBadge label="Students" value={visibleStudents.length} />
+          <StatBadge label="Average GPA" value={averageGpa} />
+          <StatBadge label="Credits" value={90} />
+        </section>
+      )}
+
+      {!loading && visibleStudents.length === 0 && (
+        <p className="empty-message">No students found.</p>
+      )}
+
+      {!loading && visibleStudents.length > 0 && (
+        <main className="card-grid">
+          {visibleStudents.map((student) => (
+            <StudentCard
+              key={student.id}
+              id={student.id}
+              name={student.name}
+              avatar={student.avatar}
+              gpa={student.gpa}
+              major={student.major}
+              courses={student.courses}
+              isFavorite={favoriteIds.includes(student.id)}
+              onToggleFavorite={handleToggleFavorite}
+            />
+          ))}
+        </main>
+      )}
     </div>
   );
 }
