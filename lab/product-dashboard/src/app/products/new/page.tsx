@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, getErrorMessage } from "@/lib/api";
-import ProductForm, {
-  type ProductPayload,
-} from "@/custom_components/ProductForm";
+import ProductForm, { type ProductPayload } from "@/custom_components/ProductForm";
 
 export default function NewProductPage() {
   const router = useRouter();
@@ -17,13 +15,13 @@ export default function NewProductPage() {
       await api.post("/products", data);
       router.push("/products");
     } catch (err) {
-      setError(getErrorMessage(err)); 
+      setError(getErrorMessage(err));
     }
   }
 
   return (
-    <div>
-      <h1>New Product</h1>
+    <div className="space-y-4">
+      <h1 className="text-3xl font-bold">New Product</h1>
       <ProductForm onSubmit={handleCreate} error={error} submitLabel="Create" />
     </div>
   );
