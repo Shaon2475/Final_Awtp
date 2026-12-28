@@ -5,8 +5,8 @@ import Link from "next/link";
 import { api, getErrorMessage, unwrap } from "@/lib/api";
 import type { Product } from "@/types/product";
 import ProductCard from "./ProductCard";
+import Alert from "./Alert";
 
-// Parent should pass key={url} so the list remounts (and shows Loading) when url changes
 export default function ProductList({
   url,
   showCategories = false,
@@ -23,7 +23,6 @@ export default function ProductList({
       try {
         const res = await api.get(url);
         const list = unwrap<Product[]>(res.data);
-        // backend already sends newest first; sort again to be safe
         setProducts(
           [...list].sort(
             (a, b) =>
@@ -56,34 +55,46 @@ export default function ProductList({
       await api.delete(`/products/${id}`);
       setProducts((prev) => prev.filter((p) => p.id !== id));
     } catch (err) {
-      setError(getErrorMessage(err)); 
+      setError(getErrorMessage(err));
     }
   }
 
   const categories = [...new Set(products.map((p) => p.category))];
 
-  if (loading) return <p>Loading...</p>;
+  if (loading) {
+    return (
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div
+            key={i}
+            className="h-48 animate-pulse rounded-lg bg-gray-200 dark:bg-gray-700"
+          />
+        ))}
+      </div>
+    );
+  }
 
   return (
-    <div>
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      {showCategories && (
-        <div style={{ display: "flex", gap: 12, margin: "12px 0" }}>
+    <div className="space-y-4">
+      <Alert message={error} />
+
+      {showCategories && categories.length > 0 && (
+        <div className="flex flex-wrap gap-2">
           {categories.map((c) => (
-            <Link key={c} href={`/products/category/${encodeURIComponent(c)}`}>
+            <Link
+              key={c}
+              href={`/products/category/${encodeURIComponent(c)}`}
+              className="rounded-full border border-gray-300 px-3 py-1 text-sm transition hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800"
+            >
               {c}
             </Link>
           ))}
         </div>
       )}
+
       {!error && products.length === 0 && <p>No products yet</p>}
-      <div
-        style={{
-          display: "grid",
-          gap: 16,
-          gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
-        }}
-      >
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {products.map((p) => (
           <ProductCard
             key={p.id}
