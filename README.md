@@ -1,3 +1,16 @@
+## Author
+
+**Name:** Md. Salauddin Shaon
+**ID:** 23-54463-3
+**Course:** Advanced Web Technology Programming
+
+
+
+
+
+
+
+
 # Product Inventory Dashboard
 
 A responsive product inventory dashboard built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS** and **Axios**. It connects to a **NestJS + PostgreSQL** REST API and demonstrates CSR, SSR and SSG side by side.
