@@ -4,9 +4,8 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { api, getErrorMessage, unwrap } from "@/lib/api";
 import type { Product } from "@/types/product";
-import ProductForm, {
-  type ProductPayload,
-} from "@/custom_components/ProductForm";
+import ProductForm, { type ProductPayload } from "@/custom_components/ProductForm";
+import Alert from "@/custom_components/Alert";
 
 export default function EditProductPage() {
   const { id } = useParams<{ id: string }>();
@@ -29,7 +28,6 @@ export default function EditProductPage() {
   async function handleUpdate(data: ProductPayload) {
     setError("");
     try {
-    
       await api.put(`/products/${id}`, data);
       router.push(`/products/${id}`);
     } catch (err) {
@@ -37,11 +35,17 @@ export default function EditProductPage() {
     }
   }
 
-  if (!product) return <p>{error || "Loading..."}</p>;
+  if (!product) {
+    return error ? (
+      <Alert message={error} />
+    ) : (
+      <div className="h-64 max-w-md animate-pulse rounded-lg bg-gray-200 dark:bg-gray-700" />
+    );
+  }
 
   return (
-    <div>
-      <h1>Edit Product</h1>
+    <div className="space-y-4">
+      <h1 className="text-3xl font-bold">Edit Product</h1>
       <ProductForm
         initial={{
           name: product.name,
